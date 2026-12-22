@@ -11,11 +11,13 @@ Machine sign recognition is finally useful, and still not right every time. In o
 Handoff is built for that exchange, in both directions. The signer's words are checked by the signer before anyone else reads them. The hearing person's spoken answer is written down, checked by them, and signed back, so the Deaf person reads the reply in ASL instead of lip-reading it. Neither side is ever shown a machine guess as if it were the other person's words.
 
 ## Which parts are new? (max 1000 characters)
-All of Handoff was built during the submission period; there is no earlier project behind it. That covers the clip upload flow, the line-by-line checking screen with timecode seeking, the confirmation gate that keeps "Show it" locked until every line is confirmed, the hand-over card, the spoken-reply capture, the reply checking step, the signing-avatar playback and the conversation log.
+Two stages, both inside the submission period, and judges should score the second.
 
-The four sample clips are new too, generated with Sign-Speak's own signing avatar so the demo needs no footage of a real person.
+Built earlier in the period (December 18): the one-way half. Upload a signed clip, have IRIS 5 translate it, show the transcript line by line with its timecodes and confidence score, require the signer to confirm every line, then show only the confirmed words on a hand-over card. Plus the four sample clips, generated with Sign-Speak's signing avatar.
 
-No third-party code, no framework, no build step, and nothing reused from another project.
+Built now (December 22): the other half. The hearing person records an answer; asr.1 writes it down; they check and correct it before it counts; slg.3.md signs the corrected answer back with an avatar so the Deaf person reads it in ASL; and a conversation log keeps both sides. The checking rule was extended from one side to both, so neither person is ever quoted by a machine.
+
+Nothing predates December 16, and no third-party code, framework or asset is used.
 
 ## How is Sign-Speak's technology integrated? (max 1000 characters)
 Handoff calls the Sign-Speak REST API straight from the browser with a publishable key, the key type Sign-Speak provides for browsers.
@@ -24,7 +26,7 @@ Recognition: POST /v1/files (purpose=input), GET /v1/files/{id} until ready, POS
 
 Reply: POST /v1/files with the recorded audio, POST /v1/audio/transcriptions with asr.1, then POST /v1/sign/generations with slg.3.md and avatar v2-subject-2 on a solid background, polled until the MP4 is ready and played for the signer.
 
-Cleanup: DELETE /v1/files/{id} removes the signing clip and the reply audio as soon as their text is back.
+Cleanup: DELETE /v1/files/{id} removes the signing clip and the reply audio from the account as soon as their text is back. Sign-Speak itself keeps the uploaded bytes for up to 14 days for abuse checks, and job records for 30 days.
 
 ## Technical verification (max 1000 characters)
 The live prototype is a static site on Cloudflare Pages: free, no account, nothing to install. The source is a public GitHub repository and is also downloadable from the site itself. It is five files — index.html, styles.css, app.js, four sample clips — with no build step and no server.

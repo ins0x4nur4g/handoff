@@ -22,7 +22,7 @@ Machine sign recognition is finally useful, and still not right every time. In o
 6. The hand-over card shows only confirmed words, in type large enough to read across a counter.
 7. The hearing person taps **Their reply**, says their answer out loud, and Handoff writes it down with `POST /v1/audio/transcriptions` (`asr.1`). They check the words, fix anything the machine got wrong, and press **Sign it back**.
 8. `POST /v1/sign/generations` (`slg.3.md`, avatar `v2-subject-2`) returns a video of the answer being signed, which plays for the Deaf person. The exchange builds up in a conversation log.
-9. The signing clip and the reply audio are deleted from Sign-Speak's servers as soon as their text is back.
+9. The signing clip and the reply audio are deleted from the Sign-Speak account as soon as their text is back. Sign-Speak keeps the uploaded bytes for up to 14 days for abuse checks and job results for 30 days; that is their retention, not something Handoff can shorten.
 
 ## What it does not do
 

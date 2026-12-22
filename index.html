@@ -31,12 +31,13 @@
     <h2 id="aboutH">How it works</h2>
     <p>You give Handoff a clip of someone signing. It sends the clip to Sign-Speak's IRIS&nbsp;5 model, which writes down what was signed. You check the words against the clip, fix anything wrong, and only then does Handoff show the text to the person in front of you.</p>
     <p>They answer out loud. Handoff writes their answer down, they check it, and then it signs it back to you with Sign-Speak's signing avatar, so the reply comes back in ASL instead of in a language you have to read under pressure.</p>
+    <p><strong>Who sees your clip.</strong> Only Sign-Speak, to read the signing. Handoff runs entirely in your browser and has no server of its own; the only network requests it makes go to api.sign-speak.com. Only upload a clip you have the right to share.</p>
     <p><strong>Why the checking step exists.</strong> Sign recognition gets names, fingerspelling and unusual phrasing wrong. Handoff never shows a machine guess as if it were the signer's words. Every line has to be confirmed by the person who signed it.</p>
     <dl class="facts">
       <div><dt>Endpoints</dt><dd><code>POST /v1/files</code>, <code>POST /v1/sign/translations</code>, <code>POST /v1/audio/transcriptions</code>, <code>POST /v1/sign/generations</code>, plus their <code>GET /v1/&hellip;/{id}</code> polls and <code>DELETE /v1/files/{id}</code></dd></div>
       <div><dt>Models</dt><dd><code>iris.5.glance</code> reads your signing, <code>asr.1</code> writes down their spoken reply, <code>slg.3.md</code> signs the reply back. The sample clips were made with <code>slg.3.md</code> too.</dd></div>
       <div><dt>Confidence</dt><dd>IRIS&nbsp;5 returns one score for the whole clip, not one per line. Handoff shows that number as it is and says what it can and cannot mean.</dd></div>
-      <div><dt>Privacy</dt><dd>The clip is uploaded to Sign-Speak, and deleted from their servers as soon as the text comes back. The copy you watch never leaves your browser.</dd></div>
+      <div><dt>Privacy</dt><dd>Your clip is uploaded to Sign-Speak, whose model reads it. Handoff deletes that upload the moment the text comes back, so nothing of yours sits in the account. Sign-Speak still keeps the bytes for up to 14 days for abuse checks and the job record with its text for 30 days, then removes them. The copy you watch never leaves your browser, and Handoff itself has no server, no account and no analytics.</dd></div>
       <div><dt>Sample clips</dt><dd>Made with Sign-Speak's own signing avatar, so no real person's footage is used. Judges can drop in any ASL clip instead.</dd></div>
     </dl>
   </section>
@@ -50,6 +51,7 @@
         <span class="drop-icon" aria-hidden="true">↑</span>
         <span class="drop-main">Drop a clip here, or <span class="u">choose a file</span></span>
         <span class="drop-sub" id="dropHelp">MP4, MOV or WebM. Up to 50&nbsp;MB. One clip at a time.</span>
+        <span class="drop-sub">Uploading sends the clip to Sign-Speak's API to be read. Only upload what you have the right to share.</span>
       </div>
       <input type="file" id="file" accept="video/*" class="sr" aria-label="Choose a signed clip">
     </div>
@@ -141,7 +143,7 @@
         <p class="or"><span>or type it</span></p>
         <label class="sr" for="replyText">Their reply, in words</label>
         <textarea id="replyText" rows="3" placeholder="Type their answer here if there is no microphone"></textarea>
-        <p class="fine">The machine writes down what it hears. They read it and fix it before it is signed, the same way you check your own lines.</p>
+        <p class="fine">The machine writes down what it hears. They read it and fix it before it is signed, the same way you check your own lines. The recording goes to Sign-Speak to be written down, and Handoff deletes it as soon as the words come back.</p>
         <button class="primary" id="signBtn" type="button" disabled>Sign it back</button>
       </div>
 
