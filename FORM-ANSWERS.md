@@ -50,3 +50,25 @@ The publishable key in app.js is public by design. Exposure is bounded by prepai
 - Source zip: https://handoff-quu.pages.dev/source.zip
 - Demo video: https://vimeo.com/1257199380
 - Demo file: https://handoff-quu.pages.dev/demo.mp4 (89s)
+
+## Field-by-field map for the submission form
+The form at https://www.sign-speak.com/hackathon (the section with the "Ship it" button) has these inputs, in order:
+
+| Form field | What to put |
+| --- | --- |
+| Your name | Anurag S |
+| Email | Ins0x4nur4g@proton.me |
+| Team name | leave blank (solo) |
+| Collaborators | leave blank |
+| Project name | Handoff |
+| Pitch / short description | the "Short description" text above |
+| Description (problem and audience) | the "What problem does it solve" text above |
+| What is new | the "Which parts are new" text above |
+| Working prototype / try it | https://handoff-quu.pages.dev |
+| Demo video | https://vimeo.com/1257199380 |
+| How Sign-Speak is integrated | the "How is Sign-Speak's technology integrated" text above |
+| Technical verification | the "Technical verification" text above |
+| Repository | https://github.com/ins0x4nur4g/handoff |
+| "How did you hear about us" | leave blank |
+
+Then press "Ship it". That is final: one entry, no edits, no resubmit.
