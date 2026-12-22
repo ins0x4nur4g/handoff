@@ -24,7 +24,9 @@ No third-party code, no framework, no build step, and nothing reused from anothe
 https://handoff-quu.pages.dev
 
 ## Demo video
-PENDING — 89-second screen recording of the live site, file at /workspace/handoff/demo.mp4 and served at https://handoff-quu.pages.dev/demo.mp4. Needs a Vimeo (or YouTube) upload; the form only accepts those two.
+https://vimeo.com/1257199380
+
+89 seconds, recorded from the live site: sign, check, hand over, speak the reply, check the reply, avatar signs it back. Public on Vimeo (the rules accept public or unlisted; Vimeo's free plan expires unlisted links after 7 days, which would have broken the "watchable through January 5, 2027" requirement). Logged-out check: the page returns 200 with this title and a playable player without any Vimeo login.
 
 ## How is Sign-Speak's technology integrated? (809 characters)
 Handoff calls the Sign-Speak REST API straight from the browser with a publishable key, the key type Sign-Speak provides for browsers.
@@ -46,4 +48,5 @@ The publishable key in app.js is public by design. Exposure is bounded by prepai
 - Live: https://handoff-quu.pages.dev
 - Repo: https://github.com/ins0x4nur4g/handoff
 - Source zip: https://handoff-quu.pages.dev/source.zip
+- Demo video: https://vimeo.com/1257199380
 - Demo file: https://handoff-quu.pages.dev/demo.mp4 (89s)
