@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handoff — signed, checked, then handed over</title>
+<meta name="description" content="Turn a signed clip into text you can show someone, after you have checked every line. Built on the Sign-Speak IRIS 5 API.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f4fd8'/%3E%3Ccircle cx='21' cy='11' r='4' fill='white'/%3E%3C/svg%3E">
+<meta property="og:title" content="Handoff — signed, checked, then handed over">
+<meta property="og:description" content="Turn a signed clip into text you can show someone, after you have checked every line. Built on Sign-Speak IRIS 5.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wordmark">Handoff</span>
+    </div>
+    <p class="tagline">Signed. Checked. Then handed over.</p>
+    <button class="linkbtn" id="aboutBtn" aria-expanded="false" aria-controls="about">How it works</button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section id="about" class="panel" hidden aria-labelledby="aboutH">
+    <h2 id="aboutH">How it works</h2>
+    <p>You give Handoff a clip of someone signing. It sends the clip to Sign-Speak's IRIS&nbsp;5 model, which writes down what was signed. You check the words against the clip, fix anything wrong, and only then does Handoff show the text to the person in front of you.</p>
+    <p>They answer out loud. Handoff writes their answer down, they check it, and then it signs it back to you with Sign-Speak's signing avatar, so the reply comes back in ASL instead of in a language you have to read under pressure.</p>
+    <p><strong>Why the checking step exists.</strong> Sign recognition gets names, fingerspelling and unusual phrasing wrong. Handoff never shows a machine guess as if it were the signer's words. Every line has to be confirmed by the person who signed it.</p>
+    <dl class="facts">
+      <div><dt>Endpoints</dt><dd><code>POST /v1/files</code>, <code>POST /v1/sign/translations</code>, <code>POST /v1/audio/transcriptions</code>, <code>POST /v1/sign/generations</code>, plus their <code>GET /v1/&hellip;/{id}</code> polls and <code>DELETE /v1/files/{id}</code></dd></div>
+      <div><dt>Models</dt><dd><code>iris.5.glance</code> reads your signing, <code>asr.1</code> writes down their spoken reply, <code>slg.3.md</code> signs the reply back. The sample clips were made with <code>slg.3.md</code> too.</dd></div>
+      <div><dt>Confidence</dt><dd>IRIS&nbsp;5 returns one score for the whole clip, not one per line. Handoff shows that number as it is and says what it can and cannot mean.</dd></div>
+      <div><dt>Privacy</dt><dd>The clip is uploaded to Sign-Speak, and deleted from their servers as soon as the text comes back. The copy you watch never leaves your browser.</dd></div>
+      <div><dt>Sample clips</dt><dd>Made with Sign-Speak's own signing avatar, so no real person's footage is used. Judges can drop in any ASL clip instead.</dd></div>
+    </dl>
+  </section>
+
+  <section id="start" class="step" aria-labelledby="startH">
+    <h1 id="startH">Show someone what you signed.</h1>
+    <p class="lede">Record or drop a short clip of ASL. Handoff writes it down, you check the words, then turn the screen around.</p>
+
+    <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="dropHelp">
+      <div class="drop-in">
+        <span class="drop-icon" aria-hidden="true">↑</span>
+        <span class="drop-main">Drop a clip here, or <span class="u">choose a file</span></span>
+        <span class="drop-sub" id="dropHelp">MP4, MOV or WebM. Up to 50&nbsp;MB. One clip at a time.</span>
+      </div>
+      <input type="file" id="file" accept="video/*" class="sr" aria-label="Choose a signed clip">
+    </div>
+
+    <p class="or"><span>or try a sample</span></p>
+    <ul class="samples" id="samples">
+      <li><button class="sample" data-src="samples/doctor.mp4" data-name="Short and clear">Short and clear <span class="dur">3s</span></button></li>
+      <li><button class="sample" data-src="samples/appointment.mp4" data-name="An appointment">An appointment <span class="dur">4s</span></button></li>
+      <li><button class="sample" data-src="samples/writedown.mp4" data-name="Asking for paper">Asking for paper <span class="dur">3s</span></button></li>
+      <li><button class="sample" data-src="samples/nothing.mp4" data-name="Nothing signed">Nothing signed <span class="dur">4s</span></button></li>
+    </ul>
+    <p class="fine">Sample clips are signed by Sign-Speak's avatar. The "Nothing signed" clip is there to show what Handoff does when there is nothing to read.</p>
+  </section>
+
+  <section id="working" class="step" hidden aria-labelledby="workH">
+    <h2 id="workH">Working on your clip</h2>
+    <div class="work">
+      <video id="workVideo" class="workvid" playsinline muted></video>
+      <ol class="steps" id="steps">
+        <li data-k="upload"><span class="dot"></span>Uploading the clip</li>
+        <li data-k="read"><span class="dot"></span>Reading the signing</li>
+        <li data-k="write"><span class="dot"></span>Writing it down</li>
+      </ol>
+    </div>
+    <p class="status" id="workStatus" role="status" aria-live="polite">Starting…</p>
+    <button class="ghost" id="cancelBtn">Start over</button>
+  </section>
+
+  <section id="check" class="step" hidden aria-labelledby="checkH">
+    <div class="checkhead">
+      <div>
+        <h2 id="checkH">Check it before you show it</h2>
+        <p class="lede">Watch the clip and read each line. Fix anything the model got wrong, then confirm it.</p>
+      </div>
+      <div class="score" id="score">
+        <span class="score-num" id="scoreNum">—</span>
+        <span class="score-label">model confidence</span>
+        <span class="score-note">one score for the whole clip</span>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <div class="cols">
+      <div class="col-video">
+        <video id="video" class="vid" controls playsinline></video>
+        <p class="fine" id="clipMeta"></p>
+      </div>
+      <div class="col-text">
+        <ol class="rows" id="rows"></ol>
+      </div>
+    </div>
+
+    <div class="actions">
+      <p class="progress" id="progress">0 of 0 lines confirmed</p>
+      <div class="btns">
+        <button class="ghost" id="againBtn">Start over</button>
+        <button class="primary" id="showBtn" disabled>Show it</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="empty" class="step" hidden aria-labelledby="emptyH">
+    <h2 id="emptyH">No signing found in that clip</h2>
+    <p class="lede">IRIS&nbsp;5 did not find any signing it could read, so there is nothing to show. Handoff will not guess.</p>
+    <ul class="tips">
+      <li>Sign at about arm's length, hands inside the frame.</li>
+      <li>Use landscape if you can, with the camera steady.</li>
+      <li>Sign at your normal speed. Slowing down does not help.</li>
+    </ul>
+    <button class="primary" id="emptyAgain">Try another clip</button>
+  </section>
+
+  <section id="error" class="step" hidden aria-labelledby="errH">
+    <h2 id="errH">That did not work</h2>
+    <p class="lede" id="errMsg"></p>
+    <button class="primary" id="errAgain">Try again</button>
+  </section>
+
+  <section id="reply" class="step" hidden aria-labelledby="replyH">
+    <h2 id="replyH">Their reply, back in sign</h2>
+    <p class="lede">The person across from you answers out loud. Handoff writes their words down, lets them check the words, then signs the answer back so you can read it in ASL.</p>
+
+    <div class="replygrid">
+      <div class="replycol">
+        <h3 class="sub">1. Their answer</h3>
+        <button class="primary big" id="recBtn" type="button">Speak the reply</button>
+        <p class="status" id="recStatus" role="status" aria-live="polite">Tap, say it, tap again. The microphone stays on this device.</p>
+        <p class="or"><span>or type it</span></p>
+        <label class="sr" for="replyText">Their reply, in words</label>
+        <textarea id="replyText" rows="3" placeholder="Type their answer here if there is no microphone"></textarea>
+        <p class="fine">The machine writes down what it hears. They read it and fix it before it is signed, the same way you check your own lines.</p>
+        <button class="primary" id="signBtn" type="button" disabled>Sign it back</button>
+      </div>
+
+      <div class="replycol">
+        <h3 class="sub">2. In sign</h3>
+        <div class="stage" id="replyStage">
+          <p class="stage-hint" id="stageHint">The answer is signed here by Sign-Speak's avatar, so you can read it in ASL.</p>
+          <video id="replyVideo" class="replyvid" playsinline controls hidden></video>
+        </div>
+        <p class="replytext" id="replyTextOut" hidden></p>
+        <p class="status" id="replyStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <h3 class="sub logh">This conversation</h3>
+    <ol class="log" id="log"></ol>
+
+    <div class="actions">
+      <p class="progress" id="replyProgress">Nothing signed back yet</p>
+      <div class="btns">
+        <button class="ghost" id="replyDone" type="button">Start over</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <p class="footlinks"><a href="source.zip">Source code (zip)</a> · <a href="README.md">Read me</a> · <a href="WRITEUP.md">Submission write-up</a></p>
+  <p>Handoff is an entry for the Sign-Speak IRIS&nbsp;5 Hackathon. It uses Sign-Speak's ASL recognition API. It is not a replacement for an interpreter, and it should not be used for anything where a wrong word would cause harm.</p>
+</footer>
+
+<div id="show" class="show" hidden role="dialog" aria-modal="true" aria-labelledby="showText">
+  <div class="show-card">
+    <p class="show-kicker">Signed in ASL. Machine translation, checked by the signer.</p>
+    <p class="show-text" id="showText"></p>
+    <div class="show-foot">
+      <button class="showbtn" id="replayBtn">Replay the clip</button>
+      <button class="showbtn" id="replyBtn">Their reply</button>
+      <button class="showbtn primary" id="backBtn">Back</button>
+    </div>
+  </div>
+  <video id="showVideo" class="showvid" playsinline></video>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
